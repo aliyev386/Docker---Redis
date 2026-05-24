@@ -1,0 +1,60 @@
+@model TaskFlow.Models.TaskItem
+@{
+    ViewData["Title"] = "Yeni tapşırıq";
+}
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="bg-white border rounded p-4">
+      <h5 class="fw-semibold mb-4">Yeni tapşırıq əlavə et</h5>
+
+      <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" style="font-size:13px"></div>
+
+        <div class="mb-3">
+          <label asp-for="Title" class="form-label fw-500" style="font-size:13px"></label>
+          <input asp-for="Title" class="form-control" placeholder="Tapşırıq adını daxil edin..." />
+          <span asp-validation-for="Title" class="text-danger" style="font-size:12px"></span>
+        </div>
+
+        <div class="mb-3">
+          <label asp-for="Description" class="form-label fw-500" style="font-size:13px"></label>
+          <textarea asp-for="Description" class="form-control" rows="3" placeholder="Ətraflı təsvir..."></textarea>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label asp-for="Priority" class="form-label fw-500" style="font-size:13px"></label>
+            <select asp-for="Priority" class="form-select"
+              asp-items="Html.GetEnumSelectList<TaskFlow.Models.Priority>()"></select>
+          </div>
+          <div class="col-md-6">
+            <label asp-for="Status" class="form-label fw-500" style="font-size:13px"></label>
+            <select asp-for="Status" class="form-select"
+              asp-items="Html.GetEnumSelectList<TaskFlow.Models.TaskStatus>()"></select>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label asp-for="Assignee" class="form-label fw-500" style="font-size:13px"></label>
+            <input asp-for="Assignee" class="form-control" placeholder="Ad Soyad" />
+          </div>
+          <div class="col-md-6">
+            <label asp-for="DueDate" class="form-label fw-500" style="font-size:13px"></label>
+            <input asp-for="DueDate" class="form-control" type="date" />
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 justify-content-end">
+          <a asp-action="Index" class="btn btn-outline-secondary">Ləğv et</a>
+          <button type="submit" class="btn btn-primary">Əlavə et</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+}

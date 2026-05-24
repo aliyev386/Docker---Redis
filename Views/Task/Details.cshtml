@@ -1,0 +1,57 @@
+@model TaskFlow.Models.TaskItem
+@{
+    ViewData["Title"] = Model.Title;
+    string PriorityLabel(Priority p) => p switch {
+        Priority.Asagi  => "Aşağı",
+        Priority.Orta   => "Orta",
+        Priority.Yuksek => "Yüksək",
+        _ => ""
+    };
+    string StatusLabel(TaskFlow.Models.TaskStatus s) => s switch {
+        TaskFlow.Models.TaskStatus.Gozleyir   => "Gözləyir",
+        TaskFlow.Models.TaskStatus.DavamEdir  => "Davam edir",
+        TaskFlow.Models.TaskStatus.Tamamlandi => "Tamamlandı",
+        _ => ""
+    };
+}
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="bg-white border rounded p-4">
+      <div class="d-flex align-items-start justify-content-between mb-3">
+        <h5 class="fw-semibold mb-0">@Model.Title</h5>
+        <span class="text-muted" style="font-size:12px">#@Model.Id</span>
+      </div>
+
+      @if (!string.IsNullOrWhiteSpace(Model.Description))
+      {
+        <p class="text-muted mb-3" style="font-size:14px;line-height:1.6">@Model.Description</p>
+      }
+
+      <hr class="my-3" />
+
+      <dl class="row" style="font-size:14px">
+        <dt class="col-sm-4 text-muted fw-normal">Prioritet</dt>
+        <dd class="col-sm-8">@PriorityLabel(Model.Priority)</dd>
+
+        <dt class="col-sm-4 text-muted fw-normal">Status</dt>
+        <dd class="col-sm-8">@StatusLabel(Model.Status)</dd>
+
+        <dt class="col-sm-4 text-muted fw-normal">İcraçı</dt>
+        <dd class="col-sm-8">@(Model.Assignee ?? "—")</dd>
+
+        <dt class="col-sm-4 text-muted fw-normal">Son tarix</dt>
+        <dd class="col-sm-8">@(Model.DueDate.HasValue ? Model.DueDate.Value.ToString("dd MMMM yyyy") : "—")</dd>
+
+        <dt class="col-sm-4 text-muted fw-normal">Yaradılıb</dt>
+        <dd class="col-sm-8">@Model.CreatedAt.ToString("dd MMMM yyyy, HH:mm")</dd>
+      </dl>
+
+      <div class="d-flex gap-2 justify-content-end mt-3">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">← Geri</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Redaktə et</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+      </div>
+    </div>
+  </div>
+</div>

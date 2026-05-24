@@ -1,0 +1,147 @@
+@model IEnumerable<TaskFlow.Models.TaskItem>
+@{
+    ViewData["Title"] = "Tapşırıqlar";
+}
+
+@functions {
+    string PriorityBadge(Priority p) => p switch {
+        Priority.Asagi  => "badge-asagi",
+        Priority.Orta   => "badge-orta",
+        Priority.Yuksek => "badge-yuksek",
+        _ => ""
+    };
+    string PriorityLabel(Priority p) => p switch {
+        Priority.Asagi  => "Aşağı",
+        Priority.Orta   => "Orta",
+        Priority.Yuksek => "Yüksək",
+        _ => ""
+    };
+    string StatusBadge(TaskFlow.Models.TaskStatus s) => s switch {
+        TaskFlow.Models.TaskStatus.Gozleyir   => "badge-gozleyir",
+        TaskFlow.Models.TaskStatus.DavamEdir  => "badge-davam",
+        TaskFlow.Models.TaskStatus.Tamamlandi => "badge-tamam",
+        _ => ""
+    };
+    string StatusLabel(TaskFlow.Models.TaskStatus s) => s switch {
+        TaskFlow.Models.TaskStatus.Gozleyir   => "Gözləyir",
+        TaskFlow.Models.TaskStatus.DavamEdir  => "Davam edir",
+        TaskFlow.Models.TaskStatus.Tamamlandi => "Tamamlandı",
+        _ => ""
+    };
+}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h4 class="mb-0 fw-semibold">Tapşırıqlar</h4>
+        <small class="text-muted">CRUD nümunəsi — ASP.NET Core MVC</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">+ Yeni tapşırıq</a>
+</div>
+
+<!-- Statistika -->
+<div class="row g-2 mb-4">
+    @foreach (var s in new[] {
+        ("Cəmi", ViewBag.TotalCount as int?, "#2C2C2A", "#F1EFE8"),
+        ("Gözləyir", ViewBag.WaitingCount as int?, "#5F5E5A", "#F1EFE8"),
+        ("Davam edir", ViewBag.InProgressCount as int?, "#185FA5", "#E6F1FB"),
+        ("Tamamlandı", ViewBag.DoneCount as int?, "#3B6D11", "#EAF3DE")
+    })
+    {
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div style="font-size:12px;color:@s.Item3;opacity:.7">@s.Item1</div>
+                <div style="font-size:24px;font-weight:500;color:@s.Item3">@s.Item2</div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Filter -->
+<form method="get" class="row g-2 mb-3">
+    <div class="col-12 col-md-5">
+        <input name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Axtar (ad, təsvir, icraçı)..." />
+    </div>
+    <div class="col-6 col-md-3">
+        <select name="status" class="form-select form-select-sm">
+            <option value="">Bütün statuslar</option>
+            <option value="Gozleyir"   selected="@(ViewBag.Status=="Gozleyir")">Gözləyir</option>
+            <option value="DavamEdir"  selected="@(ViewBag.Status=="DavamEdir")">Davam edir</option>
+            <option value="Tamamlandi" selected="@(ViewBag.Status=="Tamamlandi")">Tamamlandı</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <select name="priority" class="form-select form-select-sm">
+            <option value="">Prioritet</option>
+            <option value="Asagi"  selected="@(ViewBag.Priority=="Asagi")">Aşağı</option>
+            <option value="Orta"   selected="@(ViewBag.Priority=="Orta")">Orta</option>
+            <option value="Yuksek" selected="@(ViewBag.Priority=="Yuksek")">Yüksək</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Filtrele</button>
+        @if (!string.IsNullOrEmpty(ViewBag.Search as string) || !string.IsNullOrEmpty(ViewBag.Status as string) || !string.IsNullOrEmpty(ViewBag.Priority as string))
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-danger">✕</a>
+        }
+    </div>
+</form>
+
+<!-- Siyahı -->
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted bg-white rounded border">
+        <p class="mb-0">Tapşırıq tapılmadı.</p>
+        <a asp-action="Create" class="btn btn-sm btn-primary mt-2">İlk tapşırığı əlavə et</a>
+    </div>
+}
+else
+{
+    <div class="bg-white rounded border overflow-hidden">
+        <table class="table table-sm mb-0">
+            <thead style="background:#f8f7f3;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#888;">
+                <tr>
+                    <th class="ps-3">Tapşırıq</th>
+                    <th>Prioritet</th>
+                    <th>Status</th>
+                    <th>İcraçı</th>
+                    <th>Son tarix</th>
+                    <th class="text-end pe-3">Əməliyyatlar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var task in Model)
+                {
+                    <tr class="task-row" style="font-size:14px">
+                        <td class="ps-3 py-2">
+                            <div class="fw-500" style="@(task.Status == TaskFlow.Models.TaskStatus.Tamamlandi ? "text-decoration:line-through;color:#aaa" : "")">
+                                @task.Title
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(task.Description))
+                            {
+                                <div class="text-muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px">
+                                    @task.Description
+                                </div>
+                            }
+                        </td>
+                        <td class="py-2">
+                            <span class="badge rounded-pill @PriorityBadge(task.Priority)" style="font-size:11px">@PriorityLabel(task.Priority)</span>
+                        </td>
+                        <td class="py-2">
+                            <span class="badge rounded-pill @StatusBadge(task.Status)" style="font-size:11px">@StatusLabel(task.Status)</span>
+                        </td>
+                        <td class="py-2 text-muted">@(task.Assignee ?? "—")</td>
+                        <td class="py-2 text-muted" style="font-size:12px">
+                            @(task.DueDate.HasValue ? task.DueDate.Value.ToString("dd.MM.yyyy") : "—")
+                        </td>
+                        <td class="py-2 pe-3 text-end">
+                            <a asp-action="Details" asp-route-id="@task.Id" class="btn-icon" title="Bax">👁</a>
+                            <a asp-action="Edit"    asp-route-id="@task.Id" class="btn-icon" title="Redaktə et">✏️</a>
+                            <a asp-action="Delete"  asp-route-id="@task.Id" class="btn-icon" title="Sil">🗑</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="text-muted mt-2" style="font-size:12px">@Model.Count() tapşırıq göstərilir</div>
+}
